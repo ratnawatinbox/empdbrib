@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Update Employee Details</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    input { width: 300px; padding: 6px; margin-bottom: 6px; }
+    button { padding: 8px 15px; margin-top: 8px; }
+    #loginBtn { background: #007bff; color: white; border: none; display: none; margin-left: 8px; }
+    #updateBtn:disabled { background: gray; cursor: not-allowed; }
+    #status { margin-top: 12px; font-weight: bold; }
+  </style>
+</head>
+
+<body>
+
+  <h2>Update Your Details</h2>
+
+  <form id="updateForm">
+
+    EmpID (Locked):<br>
+    <input type="text" id="EmpID" name="EmpID" readonly><br>
+
+    Name:<br>
+    <input type="text" id="Name" name="Name"><br>
+
+    FatherName:<br>
+    <input type="text" id="FatherName" name="FatherName"><br>
+
+    Department:<br>
+    <input type="text" id="Department" name="Department"><br>
+
+    Designation:<br>
+    <input type="text" id="Designation" name="Designation"><br>
+
+    Joining Date:<br>
+    <input type="date" id="Joining_Date" name="Joining_Date"><br>
+
+    DOB:<br>
+    <input type="date" id="DOB" name="DOB"><br>
+
+    Mobile:<br>
+    <input type="text" id="Mobile" name="Mobile"><br>
+
+    EmailID:<br>
+    <input type="email" id="EmailID" name="EmailID"><br>
+
+    Aadhar_number:<br>
+    <input type="text" id="Aadhar_number" name="Aadhar_number"><br>
+
+    PAN:<br>
+    <input type="text" id="PAN" name="PAN"><br>
+
+    BloodGroup:<br>
+    <input type="text" id="BloodGroup" name="BloodGroup"><br>
+
+    Address:<br>
+    <input type="text" id="Address" name="Address"><br>
+
+    MarriageAnniversary:<br>
+    <input type="date" id="MarriageAnniversary" name="MarriageAnniversary"><br>
+
+    <!-- Keep DWP for login/auth purposes -->
+    DWP (Password):<br>
+    <input type="password" id="dwp" name="dwp"><br>
+
+    <button type="button" id="updateBtn" onclick="updateData()">Update</button>
+    <button type="button" id="loginBtn" onclick="goToLogin()">Login</button>
+
+  </form>
+
+  <p id="status"></p>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbz49_Z86vbQpjIn98axCVAPPFd8F_DFK-dtflNHyV4d6MLFmLrwulHMcbdLwwJ3AZOI/exec";
+
+    window.onload = function () {
+      const empId = localStorage.getItem("employeeId");
+      if (!empId) {
+        document.getElementById("status").innerText = "No login session found.";
+        document.getElementById("updateBtn").disabled = true;
+        document.getElementById("loginBtn").style.display = "inline-block";
+        return;
+      }
+
+      fetch(scriptURL + "?action=getEmployee&EmpID=" + encodeURIComponent(empId))
+        .then(res => res.json())
+        .then(data => {
+          Object.keys(data).forEach(key => {
+            const el = document.getElementById(key);
+            if (el) el.value = data[key] || "";
+          });
+        })
+        .catch(err => {
+          console.error("Error fetching employee:", err);
+          document.getElementById("status").innerText = "Error loading data.";
+        });
+    };
+
+    function updateData() {
+      const updateBtn = document.getElementById("updateBtn");
+      updateBtn.disabled = true;
+      document.getElementById("status").innerText = "Updating...";
+
+      const form = document.getElementById("updateForm");
+      const formData = new FormData(form);
+      formData.append("action", "updateEmployee");
+
+      const empId = formData.get("EmpID");
+      if (!empId) {
+        document.getElementById("status").innerText = "No EmpID found in session.";
+        updateBtn.disabled = false;
+        return;
+      }
+
+      fetch(scriptURL, {
+        method: "POST",
+        mode: "cors",
+        body: formData
+      })
+      .then(r => r.json())
+      .then(result => {
+        if (result && result.success) {
+          document.getElementById("status").innerText = "Updated successfully!";
+          updateBtn.disabled = true;
+          const loginBtn = document.getElementById("loginBtn");
+          loginBtn.style.display = "inline-block";
+          localStorage.removeItem("employeeId");
+        } else {
+          document.getElementById("status").innerText = "Update failed: " + (result.message || "unknown");
+          updateBtn.disabled = false;
+        }
+      })
+      .catch(err => {
+        console.error("Update error:", err);
+        document.getElementById("status").innerText = "Update failed!";
+        updateBtn.disabled = false;
+      });
+    }
+
+    function goToLogin() {
+      window.location.href = "login.html";
+    }
+  </script>
+
+</body>
+</html>

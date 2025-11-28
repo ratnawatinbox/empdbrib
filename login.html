@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Login</title>
+</head>
+<body>
+  <h2>Employee Login</h2>
+
+  <label>EmpID:</label><br>
+  <input type="text" id="EmpID" required><br><br>
+
+  <label>Password (DWP):</label><br>
+  <input type="password" id="dwp" required><br><br>
+
+  <button onclick="loginUser()">Login</button>
+
+  <p id="status"></p>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz49_Z86vbQpjIn98axCVAPPFd8F_DFK-dtflNHyV4d6MLFmLrwulHMcbdLwwJ3AZOI/exec";
+
+    function loginUser() {
+      const empId = document.getElementById("EmpID").value;
+      const dwp = document.getElementById("dwp").value;
+
+      const url = SCRIPT_URL + "?action=login&EmpID=" + encodeURIComponent(empId) + "&dwp=" + encodeURIComponent(dwp);
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.success === true) {
+            localStorage.setItem("employeeId", empId);
+            window.location.href = "update.html";
+          } else {
+            document.getElementById("status").innerText = data.message || "Invalid EmpID or DWP.";
+          }
+        })
+        .catch(() => {
+          document.getElementById("status").innerText = "Error connecting to server.";
+        });
+    }
+  </script>
+
+</body>
+</html>

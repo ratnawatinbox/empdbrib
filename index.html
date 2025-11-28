@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Data Entry</title>
+</head>
+<body>
+  <h2>Employee Data Entry Form</h2>
+
+  <form id="entryForm">
+    <label>EmpID:</label><br>
+    <input type="text" id="EmpID" name="EmpID" required><br><br>
+
+    <label>Name:</label><br>
+    <input type="text" id="Name" name="Name" required><br><br>
+
+    <label>FatherName:</label><br>
+    <input type="text" id="FatherName" name="FatherName"><br><br>
+
+    <label>Department:</label><br>
+    <input type="text" id="Department" name="Department"><br><br>
+
+    <label>Designation:</label><br>
+    <input type="text" id="Designation" name="Designation"><br><br>
+
+    <label>Joining Date:</label><br>
+    <input type="date" id="Joining_Date" name="Joining_Date"><br><br>
+
+    <label>DOB:</label><br>
+    <input type="date" id="DOB" name="DOB"><br><br>
+
+    <label>Mobile:</label><br>
+    <input type="text" id="Mobile" name="Mobile"><br><br>
+
+    <label>EmailID:</label><br>
+    <input type="email" id="EmailID" name="EmailID"><br><br>
+
+    <label>Aadhar_number:</label><br>
+    <input type="text" id="Aadhar_number" name="Aadhar_number"><br><br>
+
+    <label>PAN:</label><br>
+    <input type="text" id="PAN" name="PAN"><br><br>
+
+    <label>BloodGroup:</label><br>
+    <input type="text" id="BloodGroup" name="BloodGroup"><br><br>
+
+    <label>Address:</label><br>
+    <input type="text" id="Address" name="Address"><br><br>
+
+    <label>MarriageAnniversary (optional):</label><br>
+    <input type="date" id="MarriageAnniversary" name="MarriageAnniversary"><br><br>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <p id="status"></p>
+
+  <script>
+    // <-- replace this with your deployed Apps Script web app URL -->
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz49_Z86vbQpjIn98axCVAPPFd8F_DFK-dtflNHyV4d6MLFmLrwulHMcbdLwwJ3AZOI/exec";
+
+    document.getElementById("entryForm").addEventListener("submit", function(e){
+      e.preventDefault();
+
+      const form = document.getElementById("entryForm");
+      const formData = new FormData(form);
+      // Add action
+      formData.append("action", "submit");
+
+      // send as POST to allow larger payload, the Apps Script doPost will handle.
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "cors",
+        body: formData
+      })
+      .then(r => r.json())
+      .then(resp => {
+        if (resp && resp.success) {
+          document.getElementById("status").innerText = "Data submitted successfully!";
+          form.reset();
+        } else {
+          document.getElementById("status").innerText = "Submission failed: " + (resp.message || "unknown");
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById("status").innerText = "Error submitting data.";
+      });
+    });
+  </script>
+</body>
+</html>

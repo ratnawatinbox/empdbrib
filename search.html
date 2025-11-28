@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Search</title>
+</head>
+<body>
+  <h2>Search Employee Data</h2>
+
+  <input type="text" id="searchId" placeholder="Enter EmpID">
+  <button onclick="searchData()">Search</button>
+
+  <h3>Result:</h3>
+  <pre id="result"></pre>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz49_Z86vbQpjIn98axCVAPPFd8F_DFK-dtflNHyV4d6MLFmLrwulHMcbdLwwJ3AZOI/exec";
+
+    function searchData() {
+      const empId = document.getElementById("searchId").value;
+      fetch(SCRIPT_URL + "?action=search&EmpID=" + encodeURIComponent(empId))
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById("result").innerText = JSON.stringify(data, null, 2);
+        })
+        .catch(err => {
+          console.error(err);
+          document.getElementById("result").innerText = "Not found or error.";
+        });
+    }
+  </script>
+</body>
+</html>
